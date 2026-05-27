@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width,
+                   initial-scale=1.0">
+
+    <title>
+        Resident Dashboard
+    </title>
+
+    <!-- Bootstrap -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Google Fonts -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+
+        *{
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+
+            background:#f3f4f6;
+        }
+
+        .navbar-custom{
+
+            background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #7c3aed
+            );
+
+            padding:18px 30px;
+        }
+
+        .navbar-brand{
+
+            color:white !important;
+
+            font-size:28px;
+
+            font-weight:700;
+        }
+
+        .logout-btn{
+
+            background:white;
+
+            color:#2563eb;
+
+            border:none;
+
+            padding:10px 18px;
+
+            border-radius:12px;
+
+            font-weight:600;
+
+            text-decoration:none;
+        }
+
+        .hero-section{
+
+            background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #7c3aed
+            );
+
+            color:white;
+
+            padding:60px 40px;
+
+            border-radius:0 0 40px 40px;
+
+            margin-bottom:40px;
+        }
+
+        .hero-section h1{
+
+            font-size:42px;
+
+            font-weight:700;
+        }
+
+        .container-box{
+
+            width:90%;
+
+            margin:auto;
+        }
+
+        .section-title{
+
+            font-size:28px;
+
+            font-weight:700;
+
+            margin-bottom:25px;
+
+            color:#111827;
+        }
+
+        .apartment-card{
+
+            background:white;
+
+            border-radius:24px;
+
+            overflow:hidden;
+
+            box-shadow:
+            0 8px 25px rgba(0,0,0,0.08);
+
+            transition:0.3s;
+
+            height:100%;
+        }
+
+        .apartment-card:hover{
+
+            transform:translateY(-8px);
+        }
+
+        .apartment-img{
+
+            width:100%;
+
+            height:230px;
+
+            object-fit:cover;
+        }
+
+        .card-body-custom{
+
+            padding:25px;
+        }
+
+        .apartment-title{
+
+            font-size:24px;
+
+            font-weight:700;
+
+            margin-bottom:12px;
+        }
+
+        .info-text{
+
+            color:#6b7280;
+
+            margin-bottom:10px;
+        }
+
+        .rent{
+
+            font-size:28px;
+
+            font-weight:700;
+
+            color:#2563eb;
+
+            margin-top:15px;
+        }
+
+        .book-btn{
+
+            margin-top:20px;
+
+            width:100%;
+
+            height:50px;
+
+            border:none;
+
+            border-radius:14px;
+
+            font-size:17px;
+
+            font-weight:600;
+
+            background:#2563eb;
+
+            color:white;
+        }
+
+        .book-btn:hover{
+
+            background:#1d4ed8;
+        }
+
+        .booking-table{
+
+            background:white;
+
+            padding:25px;
+
+            border-radius:24px;
+
+            box-shadow:
+            0 8px 25px rgba(0,0,0,0.08);
+
+            margin-top:50px;
+        }
+
+        .badge-custom{
+
+            padding:10px 15px;
+
+            border-radius:10px;
+
+            font-size:14px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- Navbar -->
+
+<nav class="navbar navbar-expand-lg navbar-custom">
+
+    <div class="container-fluid">
+
+        <a class="navbar-brand"
+           href="#">
+
+            Apartment System
+
+        </a>
+
+        <a href="/logout"
+           class="logout-btn">
+
+            <i class="fa-solid fa-right-from-bracket"></i>
+
+            Logout
+
+        </a>
+
+    </div>
+
+</nav>
+
+<!-- Hero Section -->
+
+<div class="hero-section">
+
+    <div class="container-box">
+
+        <h1>
+
+            Welcome,
+            {{ current_user.username }}
+
+        </h1>
+
+        <p class="mt-3">
+
+            Explore premium apartments
+            and book your perfect home.
+
+        </p>
+
+    </div>
+
+</div>
+
+<div class="container-box">
+
+    <!-- Flash Messages -->
+
+    {% with messages =
+    get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        {% for category, message in messages %}
+
+            <div class="alert alert-{{ category }}">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+    {% endwith %}
+
+    <!-- Available Apartments -->
+
+    <h2 class="section-title">
+
+        Available Apartments
+
+    </h2>
+
+    <div class="row g-4">
+
+        {% for apartment in apartments %}
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="apartment-card">
+
+                {% if apartment.image %}
+
+                <img src="{{ url_for(
+                    'static',
+                    filename='uploads/' +
+                    apartment.image
+                ) }}"
+                     class="apartment-img">
+
+                {% else %}
+
+                <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"
+                     class="apartment-img">
+
+                {% endif %}
+
+                <div class="card-body-custom">
+
+                    <h3 class="apartment-title">
+
+                        {{ apartment.apartment_name }}
+
+                    </h3>
+
+                    <p class="info-text">
+
+                        <i class="fa-solid
+                                  fa-building"></i>
+
+                        Flat Number:
+                        {{ apartment.flat_number }}
+
+                    </p>
+
+                    <p class="info-text">
+
+                        <i class="fa-solid
+                                  fa-location-dot"></i>
+
+                        {{ apartment.location }}
+
+                    </p>
+
+                    <p class="info-text">
+
+                        <i class="fa-solid
+                                  fa-house"></i>
+
+                        {{ apartment.apartment_type }}
+
+                    </p>
+
+                    <p class="info-text">
+
+                        {{ apartment.description[:100] }}...
+
+                    </p>
+
+                    <div class="rent">
+
+                        ₹{{ apartment.rent_per_month }}
+
+                        <span style="font-size:16px;
+                                     color:gray;">
+
+                            /month
+
+                        </span>
+
+                    </div>
+
+                    <a href="/book/{{ apartment.id }}">
+
+                        <button class="book-btn">
+
+                            <i class="fa-solid
+                                      fa-credit-card"></i>
+
+                            Book Apartment
+
+                        </button>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- My Bookings -->
+
+    <div class="booking-table">
+
+        <h2 class="section-title">
+
+            My Bookings
+
+        </h2>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Apartment
+                        </th>
+
+                        <th>
+                            Flat Number
+                        </th>
+
+                        <th>
+                            Amount
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Receipt
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for booking in my_bookings %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ booking.apartment.apartment_name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ booking.apartment.flat_number }}
+
+                        </td>
+
+                        <td>
+
+                            ₹{{ booking.amount_paid }}
+
+                        </td>
+
+                        <td>
+
+                            {% if booking.status ==
+                            'Active' %}
+
+                            <span class="badge
+                                         bg-success
+                                         badge-custom">
+
+                                Active
+
+                            </span>
+
+                            {% elif booking.status ==
+                            'Pending Approval' %}
+
+                            <span class="badge
+                                         bg-warning
+                                         text-dark
+                                         badge-custom">
+
+                                Pending
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge
+                                         bg-danger
+                                         badge-custom">
+
+                                Rejected
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a href="/receipt/{{ booking.id }}"
+                               class="btn btn-primary">
+
+                                Download
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

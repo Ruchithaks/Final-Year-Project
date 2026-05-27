@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width,
+                   initial-scale=1.0">
+
+    <title>
+        Admin Dashboard
+    </title>
+
+    <!-- Bootstrap -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Google Fonts -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+
+        *{
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background:#f3f4f6;
+        }
+
+        .sidebar{
+
+            width:280px;
+
+            height:100vh;
+
+            position:fixed;
+
+            left:0;
+
+            top:0;
+
+            background:
+            linear-gradient(
+                180deg,
+                #111827,
+                #1f2937
+            );
+
+            padding:30px 20px;
+
+            color:white;
+        }
+
+        .sidebar h2{
+
+            text-align:center;
+
+            margin-bottom:40px;
+
+            font-weight:700;
+        }
+
+        .sidebar a{
+
+            display:flex;
+
+            align-items:center;
+
+            gap:12px;
+
+            color:white;
+
+            text-decoration:none;
+
+            padding:15px 18px;
+
+            border-radius:14px;
+
+            margin-bottom:15px;
+
+            transition:0.3s;
+        }
+
+        .sidebar a:hover{
+
+            background:#2563eb;
+        }
+
+        .main-content{
+
+            margin-left:280px;
+
+            padding:30px;
+        }
+
+        .topbar{
+
+            background:white;
+
+            border-radius:20px;
+
+            padding:20px 30px;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            align-items:center;
+
+            margin-bottom:30px;
+
+            box-shadow:
+            0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .logout-btn{
+
+            background:#dc2626;
+
+            color:white;
+
+            border:none;
+
+            padding:10px 18px;
+
+            border-radius:12px;
+
+            text-decoration:none;
+
+            font-weight:600;
+        }
+
+        .logout-btn:hover{
+
+            background:#b91c1c;
+        }
+
+        .stats-card{
+
+            background:white;
+
+            border-radius:22px;
+
+            padding:30px;
+
+            box-shadow:
+            0 5px 20px rgba(0,0,0,0.05);
+
+            transition:0.3s;
+
+            height:100%;
+        }
+
+        .stats-card:hover{
+
+            transform:translateY(-5px);
+        }
+
+        .stats-icon{
+
+            width:70px;
+
+            height:70px;
+
+            border-radius:20px;
+
+            display:flex;
+
+            justify-content:center;
+
+            align-items:center;
+
+            font-size:28px;
+
+            margin-bottom:20px;
+        }
+
+        .stats-card h3{
+
+            font-size:34px;
+
+            font-weight:700;
+        }
+
+        .stats-card p{
+
+            color:gray;
+
+            margin:0;
+        }
+
+        .section-box{
+
+            background:white;
+
+            border-radius:22px;
+
+            padding:25px;
+
+            margin-top:35px;
+
+            box-shadow:
+            0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .section-title{
+
+            font-size:28px;
+
+            font-weight:700;
+
+            margin-bottom:20px;
+        }
+
+        table{
+
+            margin-top:15px;
+        }
+
+        .badge-custom{
+
+            padding:10px 14px;
+
+            border-radius:10px;
+
+            font-size:14px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <h2>
+
+        Admin Panel
+
+    </h2>
+
+    <a href="#">
+
+        <i class="fa-solid fa-chart-line"></i>
+
+        Dashboard
+
+    </a>
+
+    <a href="#apartments">
+
+        <i class="fa-solid fa-building"></i>
+
+        Apartments
+
+    </a>
+
+    <a href="#bookings">
+
+        <i class="fa-solid fa-file-signature"></i>
+
+        Bookings
+
+    </a>
+
+    <a href="#users">
+
+        <i class="fa-solid fa-users"></i>
+
+        Users
+
+    </a>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="main-content">
+
+    <!-- Topbar -->
+
+    <div class="topbar">
+
+        <div>
+
+            <h3 class="fw-bold">
+
+                Welcome Admin
+
+            </h3>
+
+            <p class="text-muted m-0">
+
+                Manage apartments,
+                bookings and users
+
+            </p>
+
+        </div>
+
+        <a href="/logout"
+           class="logout-btn">
+
+            Logout
+
+        </a>
+
+    </div>
+
+    <!-- Flash Messages -->
+
+    {% with messages =
+    get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        {% for category, message in messages %}
+
+            <div class="alert alert-{{ category }}">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+    {% endwith %}
+
+    <!-- Statistics -->
+
+    <div class="row g-4">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stats-card">
+
+                <div class="stats-icon bg-primary text-white">
+
+                    <i class="fa-solid fa-users"></i>
+
+                </div>
+
+                <h3>
+
+                    {{ residents|length }}
+
+                </h3>
+
+                <p>
+
+                    Total Residents
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stats-card">
+
+                <div class="stats-icon bg-success text-white">
+
+                    <i class="fa-solid fa-user-tie"></i>
+
+                </div>
+
+                <h3>
+
+                    {{ owners|length }}
+
+                </h3>
+
+                <p>
+
+                    Apartment Owners
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stats-card">
+
+                <div class="stats-icon bg-warning text-dark">
+
+                    <i class="fa-solid fa-building"></i>
+
+                </div>
+
+                <h3>
+
+                    {{ apartments|length }}
+
+                </h3>
+
+                <p>
+
+                    Total Apartments
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stats-card">
+
+                <div class="stats-icon bg-danger text-white">
+
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+
+                </div>
+
+                <h3>
+
+                    ₹{{ total_revenue }}
+
+                </h3>
+
+                <p>
+
+                    Total Revenue
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Apartments Section -->
+
+    <div class="section-box"
+         id="apartments">
+
+        <h2 class="section-title">
+
+            Apartment List
+
+        </h2>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Apartment</th>
+
+                        <th>Flat No</th>
+
+                        <th>Type</th>
+
+                        <th>Location</th>
+
+                        <th>Rent</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for apartment in apartments %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ apartment.id }}
+
+                        </td>
+
+                        <td>
+
+                            {{ apartment.apartment_name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ apartment.flat_number }}
+
+                        </td>
+
+                        <td>
+
+                            {{ apartment.apartment_type }}
+
+                        </td>
+
+                        <td>
+
+                            {{ apartment.location }}
+
+                        </td>
+
+                        <td>
+
+                            ₹{{ apartment.rent_per_month }}
+
+                        </td>
+
+                        <td>
+
+                            {% if apartment.is_booked %}
+
+                            <span class="badge
+                                         bg-danger
+                                         badge-custom">
+
+                                Booked
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge
+                                         bg-success
+                                         badge-custom">
+
+                                Available
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Apartment Data Section -->
+
+    <div class="section-box">
+
+        <h2 class="section-title">
+
+            Apartment Data
+
+        </h2>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Apartment</th>
+                        <th>Flat No</th>
+                        <th>Status</th>
+                        <th>Current Resident(s)</th>
+                        <th>Pending Requests</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in apartment_data %}
+
+                    <tr>
+
+                        <td>{{ item.apartment.id }}</td>
+
+                        <td>{{ item.apartment.apartment_name }}</td>
+
+                        <td>{{ item.apartment.flat_number }}</td>
+
+                        <td>
+                            {% if item.occupancy_status == 'Occupied' %}
+                            <span class="badge bg-danger badge-custom">Occupied</span>
+                            {% else %}
+                            <span class="badge bg-success badge-custom">Available</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.current_residents }}</td>
+
+                        <td>{{ item.pending_requests }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Booking Section -->
+
+    <div class="section-box"
+         id="bookings">
+
+        <h2 class="section-title">
+
+            Booking Details
+
+        </h2>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Resident</th>
+
+                        <th>Apartment</th>
+
+                        <th>Flat No</th>
+
+                        <th>Amount</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for booking in bookings %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ booking.id }}
+
+                        </td>
+
+                        <td>
+
+                            {{ booking.resident.username }}
+
+                        </td>
+
+                        <td>
+
+                            {{ booking.apartment.apartment_name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ booking.apartment.flat_number }}
+
+                        </td>
+
+                        <td>
+
+                            ₹{{ booking.amount_paid }}
+
+                        </td>
+
+                        <td>
+
+                            {% if booking.status ==
+                            'Active' %}
+
+                            <span class="badge
+                                         bg-success
+                                         badge-custom">
+
+                                Active
+
+                            </span>
+
+                            {% elif booking.status ==
+                            'Pending Approval' %}
+
+                            <span class="badge
+                                         bg-warning
+                                         text-dark
+                                         badge-custom">
+
+                                Pending
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge
+                                         bg-danger
+                                         badge-custom">
+
+                                Rejected
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- User Section -->
+
+    <div class="section-box"
+         id="users">
+
+        <h2 class="section-title">
+
+            Registered Residents
+
+        </h2>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Username</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for resident in residents %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ resident.id }}
+
+                        </td>
+
+                        <td>
+
+                            {{ resident.username }}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>
